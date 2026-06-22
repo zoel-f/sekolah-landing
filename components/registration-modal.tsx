@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect, useRef, type MutableRefObject } from "react";
+import { useState, useEffect, useRef } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import {
@@ -43,13 +43,13 @@ interface RegistrationModalProps {
 
 export function RegistrationModal({ open, onClose }: RegistrationModalProps) {
   const [submitState, setSubmitState] = useState<SubmitState>({ status: "idle" });
-  const firstFieldRef: MutableRefObject<HTMLInputElement | null> = useRef<HTMLInputElement | null>(null);
   const dialogRef = useRef<HTMLDivElement>(null);
 
   const {
     register,
     handleSubmit,
     reset,
+    setFocus,
     formState: { errors, isSubmitting },
   } = useForm<RegistrationFormValues>({
     resolver: zodResolver(registrationSchema),
@@ -65,14 +65,14 @@ export function RegistrationModal({ open, onClose }: RegistrationModalProps) {
 
     // Focus first field
     const t = setTimeout(() => {
-      firstFieldRef.current?.focus();
+      setFocus("nama_lengkap");
     }, 50);
 
     return () => {
       document.body.style.overflow = prevOverflow;
       clearTimeout(t);
     };
-  }, [open]);
+  }, [open, setFocus]);
 
   // Reset state when modal closes
   useEffect(() => {
@@ -220,12 +220,7 @@ export function RegistrationModal({ open, onClose }: RegistrationModalProps) {
                         placeholder="Nama lengkap Anda"
                         className={inputCls(!!errors.nama_lengkap)}
                         aria-invalid={!!errors.nama_lengkap}
-                        {...register("nama_lengkap", {
-                          onChange: () => undefined,
-                        })}
-                        ref={(el) => {
-                          firstFieldRef.current = el;
-                        }}
+                        {...register("nama_lengkap")}
                       />
                     </div>
                   </FormField>

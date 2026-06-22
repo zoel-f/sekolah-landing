@@ -27,6 +27,7 @@ dist/
 
 # Vercel
 .vercel
+.env.vercel
 
 # Logs
 *.log
