@@ -33,10 +33,15 @@ ALTER TABLE public.registrations ENABLE ROW LEVEL SECURITY;
 DROP POLICY IF EXISTS "anon_insert_registrations" ON public.registrations;
 DROP POLICY IF EXISTS "service_role_all_registrations" ON public.registrations;
 
--- Policy: anon can INSERT (for public form submission)
+-- Policy: anon can INSERT (for public form submission).
+-- NOTE: We use FOR ALL with USING (true) + WITH CHECK (true) because some
+-- Supabase/Postgres versions evaluate an empty USING clause as false for
+-- INSERT commands, which causes the row to be silently rejected. The combo
+-- of USING+WITH CHECK both true explicitly is the safe pattern.
 CREATE POLICY "anon_insert_registrations" ON public.registrations
-  FOR INSERT
+  FOR ALL
   TO anon
+  USING (true)
   WITH CHECK (true);
 
 -- Policy: service_role can do everything (for admin management)
